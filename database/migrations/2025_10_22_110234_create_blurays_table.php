@@ -17,7 +17,11 @@ return new class extends Migration
          * id, title, director, year, timestamps
          */
         Schema::create('blurays', function (Blueprint $table) {
-
+            $table->id();
+            $table->String('title');
+            $table->String('director');
+            $table->year('year');
+            $table->timestamps();
         });
     }
 

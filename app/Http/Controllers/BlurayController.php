@@ -17,9 +17,10 @@ class BlurayController extends Controller
     {
         // ambil semua data bluray
         // $blurays = ....
-
+        $blurays = Bluray::all();
         // return koleksi bluray
         // return ....
+        return ItemResource::collection($bluray);
     }
 
     /**
@@ -30,22 +31,30 @@ class BlurayController extends Controller
     {
         // Request body berisi title, director dan year
         $validator = Validator::make($request->all(), [
-            
+            'title'=> 'required|string|max:255',
+            'director'=> 'required|string|max:255',
+            'year'=> 'required|year',
         ]);
 
         if ($validator->fails()) {
             return response()->json([
                 // 'success' => false,
+                'message' =>'please check your request',
                 // 'errors' => ....
+                'errors' =>$validator->errors()
             ], 422);
         }
 
         // Buat data bluray
         // $bluray = ....
+        $bluray = Bluray::create($validator->validated());
 
         // return bluray yang dibuat sebagai resource
         // return ....
-
+        return(new BlurayResources($bluray))
+            ->additional(['message'=>'bluray create success'])
+            ->response()
+            ->setStatusCode(201);
     }
 
     /**
@@ -56,16 +65,18 @@ class BlurayController extends Controller
     {
         // Cari data bluray berdasarkan ID
         // $bluray = ....
-
+        $bluray = $bluray::find($id);
         if (!$bluray) {
             return response()->json([
                 // 'success' => false,
                 // 'message' => ....
+                'message' =>'bluray not found'
             ], 404);
         }
 
         // return bluray sebagai resource
         // return ....
+        return new BlurayResource($bluray);
     }
 
     /**
@@ -76,16 +87,20 @@ class BlurayController extends Controller
     {
         // Request body berisi title, director dan year
         $validator = Validator::make($request->all(), [
-            
+            'title'=> 'required|string|max:255',
+            'director'=> 'required|string|max:255',
+            'year'=> 'required|date',
         ]);
 
         // Cari data bluray berdasarkan ID
         // $bluray = ....
+        $bluray = $bluray::find($id);
 
         if (!$bluray) {
             return response()->json([
                 // 'success' => false,
                 // 'message' => ....
+                'message' =>'bluray not found'
             ], 404);
         }
 
@@ -93,15 +108,22 @@ class BlurayController extends Controller
         if ($validator->fails()) {
             return response()->json([
                 // 'success' => false,
+                'message' =>'please check your request',
                 // 'errors' => ....
+                'errors' =>$validator->errors()
+
             ], 422);
         }
 
         // Update data bluray
         // $bluray->....
-
+        $bluray->update($validator->validated());
         // return bluray yang diupdate sebagai resource
         // return ....
+        return (new BlurayResources($bluray))
+            ->additional(['message'=>'bluray update success'])
+            ->response()
+            ->setStatusCode(200);
     }
 
     /**
@@ -112,18 +134,21 @@ class BlurayController extends Controller
     {
         // Cari data bluray berdasarkan ID
         // $bluray = ....
+        $bluray = $bluray::find($id);
 
         if (!$bluray) {
             return response()->json([
                 // 'success' => false,
                 // 'message' => ....
+                'message' =>'bluray not found'
             ], 404);
         }
 
         // Hapus data bluray
         // $bluray->....
-
+        $bluray->delete();
         // return message sukses
         // return ....
+        return response()->json(['message'=>'item not found'],200);
     }
 }
