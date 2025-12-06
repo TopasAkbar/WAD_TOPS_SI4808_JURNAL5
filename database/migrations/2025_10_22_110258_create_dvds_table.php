@@ -17,7 +17,10 @@ return new class extends Migration
          * id, title, director, year, timestamps
          */
         Schema::create('dvds', function (Blueprint $table) {
-
+                $table->id();
+                $table->string('title');
+                $table->text('director')->nullable();
+                $table->integer('year')->default(0);
         });
     }
 
