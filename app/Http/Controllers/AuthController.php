@@ -19,13 +19,15 @@ class AuthController extends Controller
          */
         $validator = Validator::make($request->all(), [
             // the request body are name, email and password
-
+            'name' => 'required|string|max:225',
+            'email' => 'required|string|email|uniqu:users|max:225',
+            'password' => 'required|string|min:8',
         ]);
 
         if ($validator->fails()) {
             return response()->json([
-                // message=>
-                // errors=>
+                // message=> 'Validation failed',
+                // errors=> '$validator->errors()
 
             ], 422);
         }
@@ -35,11 +37,13 @@ class AuthController extends Controller
          * Create new user and generate API token
          */
         $user = User::create([
-1
+            'name'=> $request->name,
+            'email'=> $request->email,
+            'password' => Hash::make($request->pasword)
         ]);
 
         // $token = ....
-
+        $token = $user->createToken('auth_token')->plainTextToken;
         /**
          * =========3===========
          * Return success response with user data and token
